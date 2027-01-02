@@ -32,6 +32,7 @@ const missing=new Set(), errors=[];
   assert.deepEqual(overflow,[],page.url()+' '+JSON.stringify(overflow));
  };
  for(const [i,lang] of langs.entries()){
+  if(i)await page.evaluate(()=>localStorage.removeItem('vqPracticeWeekV2'));
   const width=i===0?320:i===1?1120:i%2?375:340;
   await page.setViewportSize({width,height:810});
   await page.goto(origin+'/index.html?lang='+lang);
@@ -40,7 +41,11 @@ const missing=new Set(), errors=[];
   assert.equal(await page.locator('[data-gp-round] option').count(),7);
   assert.equal(await page.locator('[data-practice-notice]').count(),1);
   assert.equal(await page.locator('[data-guest-practice]').count(),1);
+  assert.equal(await page.locator('[data-gp-set]').count(),3);
+  assert.equal(await page.locator('.gp-week i').count(),7);
+  const seen=new Set();
   for(let n=0;n<5;n++){
+   seen.add(await page.locator('.gp-question .gp-art').innerText());
    assert.equal(await page.locator('[data-gp-answer]:enabled').count(),4);
    await page.locator('[data-gp-answer]').nth(n%4).press('Enter');
    assert.equal(await page.locator('.gp-feedback').count(),1);
@@ -50,17 +55,47 @@ const missing=new Set(), errors=[];
   }
   assert.equal(await page.locator('.gp-finish').count(),1);
   assert.deepEqual(await page.evaluate(()=>window.stages),['start','complete']);
+  assert.equal(await page.locator('.gp-earned').count(),1);
+  assert.equal(await page.locator('[data-gp-open]').count(),1);
+  assert.equal(await page.locator('[data-gp-share]').count(),1);
+  assert.equal(seen.size,5);
+  const record=await page.evaluate(()=>localStorage.getItem('vqPracticeWeekV2'));
   await page.locator('[data-gp-replay]').click();
   assert.equal(await page.locator('.gp-feedback').count(),0);
+  await page.locator('[data-gp-answer]').first().click();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vqPracticeWeekV2')),record);
   await page.locator('[data-gp-round]').selectOption({index:6});
   assert.equal(await page.locator('[data-gp-answer]:enabled').count(),4);
+  assert.deepEqual(await page.evaluate(()=>window.stages),['start','complete']);
+  await page.locator('[data-gp-answer]').first().click();
+  assert.equal(await page.locator('.gp-earned').count(),1);
   assert.deepEqual(await page.evaluate(()=>window.stages),['start','complete']);
   assert.equal(await page.evaluate(()=>!!sessionStorage.getItem('viralquiz_auth_tab_session')),false);
   assert.equal(await page.locator('script[src*="google-analytics"],script[src*="googletagmanager"],script[src*="adsbygoogle"]').count(),0);
   await page.goto(origin+'/free-library.html?lang='+lang);
+  assert.equal(await page.locator('[data-gp-set][aria-pressed=true]').getAttribute('data-gp-set'),'1');
+  const firstIQ=await page.locator('.gp-question .gp-art').innerText();
+  seen.add(firstIQ);
   await page.locator('[data-gp-answer]').first().click();
   assert.deepEqual(await page.evaluate(()=>window.stages),['start']);
   await checkWidth('#practice,#practice *');
+  await page.reload();
+  assert.equal(await page.locator('.gp-body h2 small').innerText(),'2 / 5');
+  assert.notEqual(await page.locator('.gp-question .gp-art').innerText(),firstIQ);
+  for(let k=1;k<=2;k++) {
+   if(k===2)await page.locator('[data-gp-open="2"]').click();
+   for(let n=k===1?1:0;n<5;n++){
+    const clue=await page.locator('.gp-question .gp-art').innerText();
+    assert(!seen.has(clue));
+    seen.add(clue);
+    await page.locator('[data-gp-answer]').nth((i+n)%4).click();
+    await checkWidth('#practice,#practice *');
+    if(n<4)await page.locator('[data-gp-next]').click();
+   }
+   assert.equal(await page.locator('.gp-earned').count(),1);
+  }
+  assert.equal(seen.size,15);
+  assert.equal(await page.locator('[data-gp-open]').count(),0);
   await page.goto(origin+'/puzzle-guide.html?lang='+lang);
   assert.equal(await page.locator('article details').count(),6);
   // The new document can commit before the parser reaches the lessons or
@@ -78,11 +113,28 @@ const missing=new Set(), errors=[];
   await checkWidth('body,article,article details,nav,main');
   if(i<3) {
    await page.locator('header a[href*="practice"]').click();
-   await page.locator('[data-gp-answer]').first().waitFor();
+   await page.locator('[data-gp-replay]').waitFor();
+   assert.equal(await page.locator('[data-gp-answer]:enabled').count(),0);
+   await page.locator('[data-gp-replay]').click();
+   await page.locator('[data-gp-answer]:enabled').first().waitFor();
    assert.equal(await page.evaluate(()=>location.hash),'#practice');
   }
   console.log('PASS',lang,width);
  }
+ await page.goto(origin+'/index.html?lang=en');
+ const before=await page.locator('[data-gp-round]').inputValue();
+ await page.evaluate(()=>{
+   const NativeDate=Date;
+   window.Date=class extends NativeDate {
+     constructor(...arg){super(...(arg.length?arg:[NativeDate.now()+86400000]));}
+     static now(){return NativeDate.now()+86400000;}
+   };
+   window.dispatchEvent(new Event('pageshow'));
+ });
+ assert.equal(Number(await page.locator('[data-gp-round]').inputValue()),Number(before)+1);
+ assert.equal(await page.locator('[data-gp-answer]:enabled').count(),4);
+ assert.equal(await page.locator('.gp-earned').count(),1);
+ assert.deepEqual(await page.evaluate(()=>window.stages),[]);
  await page.goto(origin+'/daily-journey.html?lang=zh-CN');
  await page.locator('#signin-panel [data-practice-copy]').waitFor();
  assert.match(await page.locator('#signin-panel [data-practice-copy]').innerText(),/免登录/);

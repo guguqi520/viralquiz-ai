@@ -98,3 +98,71 @@
 @media (prefers-reduced-motion:reduce) {
   [data-guest-practice] .gp-body button {transition:none}
 }
+
+/* Three short rounds share a weekly record. Keep the next unanswered
+   puzzle above the progress strip, even on a narrow handset. */
+[data-guest-practice] .gp-tabs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px
+}
+[data-guest-practice] .gp-tabs button {
+  display:flex;flex-flow:column;align-items:flex-start;justify-content:space-between;
+  text-align:start;gap:6px;font-size:1rem;padding:12px 14px;color:#dce6ff;
+  border-color:#4c5d83;background:#101932
+}
+[data-guest-practice] .gp-tabs button span {
+  font-size:.82rem;font-weight:600;opacity:.86;font-variant-numeric:tabular-nums
+}
+[data-guest-practice] .gp-tabs button[aria-pressed=true] {
+  background:linear-gradient(115deg,#caff72,#9feb90);color:#112736;border-color:#d8ffa3
+}
+[data-guest-practice] .gp-track i.gp-miss {background:#ff9db2}
+[data-guest-practice] .gp-resume {color:#bdd2ff;margin:11px 0 0;font-size:.91rem;font-weight:650}
+[data-guest-practice] .gp-art {
+  min-height:116px;max-width:100%;border-color:#525d83;line-height:1.48;
+  background:radial-gradient(ellipse at center,#26305195,transparent),radial-gradient(#293650 1px,transparent 1px),#10192f;
+  background-size:auto,14px 14px,auto
+}
+[data-guest-practice] .gp-art:is(.gp-iq,.gp-trick) {color:#ffe7ac;letter-spacing:.06em;font-size:1.36rem}
+[data-guest-practice] .gp-art.gp-frame {font:700 1.17rem/1.12 ui-monospace,monospace;letter-spacing:1px}
+[data-guest-practice] .gp-art.gp-spin {font:700 1.27rem/1.45 system-ui}
+[data-guest-practice] .gp-art.gp-mirror {font:700 1.7rem/1.5 system-ui}
+[data-guest-practice] .gp-art.gp-lateral {font:750 1.25rem/1.6 system-ui;color:#ffdfb1}
+[data-guest-practice] .gp-choices button {
+  font-size:clamp(.98rem,3.7cqi,1.34rem);min-height:52px;font-variant-numeric:tabular-nums
+}
+[data-guest-practice] .gp-question:has(.gp-mirror) .gp-choices button {font-size:clamp(.89rem,4cqi,1.1rem);padding-inline:2px}
+[data-guest-practice] .gp-week {
+  display:flex;margin-top:18px;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding-top:13px;border-top:1px solid #47587f;font-size:.88rem;color:#dbe6ff
+}
+[data-guest-practice] .gp-week span {display:flex;justify-content:space-between;gap:4px;max-width:100%;width:213px}
+[data-guest-practice] .gp-week i {
+  display:grid;place-items:center;border-radius:50%;height:26px;width:26px;background:#1c2948;
+  border:1px solid #62749c;font:650 .76rem system-ui;color:#c9d7f1
+}
+[data-guest-practice] .gp-week i:last-child {border-color:#c6b2ff;border-width:2px}
+[data-guest-practice] .gp-week .gp-earned {background:#caff72;color:#102523;border-color:transparent}
+[data-guest-practice] .gp-habit {color:#becfe9;font-size:.86rem;margin-top:8px}
+[data-guest-practice] .gp-finish {margin-top:8px;line-height:1.3;gap:12px}
+[data-guest-practice] .gp-finish b {font-size:1.5rem}
+[data-guest-practice] .gp-finish button {background:#caff72;color:#102331;font-size:1rem;padding:10px 17px}
+[data-guest-practice] .gp-end {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+[data-guest-practice] .gp-end button {padding:9px 13px;font-size:.92rem;background:#29385b;color:#f5f8ff;border:1px solid #63769d}
+[data-guest-practice] .gp-copy {display:block;white-space:pre-wrap;font-size:.92rem;color:#caff72;overflow-wrap:anywhere}
+[data-guest-practice] .gp-copy:not(:empty) {margin-top:10px}
+[data-guest-practice] .gp-corrections {margin-top:14px;background:#0d172d80;padding:0 14px;border-radius:14px}
+[data-guest-practice] .gp-corrections summary {padding:13px 0;cursor:pointer;color:#dfd6ff;font-weight:700}
+[data-guest-practice] .gp-corrections>div {border-top:1px solid #435475;padding:13px 0}
+[data-guest-practice] .gp-corrections .gp-art {margin:10px 0;min-height:60px}
+[data-guest-practice] summary:focus-visible {outline:2px solid #ffcf72}
+@container guest (max-width:480px) {
+  [data-guest-practice] .gp-tabs {gap:5px}
+  [data-guest-practice] .gp-tabs button {padding:9px 6px;font-size:.88rem;align-items:center;text-align:center;line-height:1.35}
+  [data-guest-practice] .gp-tabs button span {font-size:.77rem}
+  [data-guest-practice] .gp-art {min-height:78px}
+}
+@container guest (max-width:340px) {
+  [data-guest-practice] .gp-art:is(.gp-iq,.gp-hunt,.gp-trick,.gp-lateral,.gp-mirror,.gp-balance,.gp-frame) {font-size:1.03rem}
+  [data-guest-practice] .gp-tabs button {font-size:.8rem;padding-inline:4px}
+  [data-guest-practice] .gp-tabs button span {font-size:.73rem}
+}

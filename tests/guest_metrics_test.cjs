@@ -46,15 +46,15 @@ function fixture({url = domain + '/', choice = 'allow', referrer = '', controlle
   assert.equal(listeners.click.length, 1);
   const send = (type, e) => listeners[type].forEach(cb => cb(e));
   const notify = (type, e) => winListeners[type].forEach(cb => cb(e));
-  const stage = name => send('vq:practice', {
-    detail:{stage:name, score:'private', answer:'private', email:'tester@example.invalid'}
+  const stage = (name,round) => send('vq:practice', {
+    detail:{stage:name, round, score:'private', answer:'private', email:'tester@example.invalid'}
   });
-  function click(name, {trusted = true, inside = true, async = false, twice = false} = {}) {
+  function click(name, {trusted = true, inside = true, async = false, twice = false, round} = {}) {
     const e = {isTrusted:trusted,eventPhase:1,target:{closest:()=>inside ? host : null}};
     send('click', e);
     e.eventPhase = async ? 0 : 2;
-    stage(name);
-    if (twice) stage(name);
+    stage(name,round);
+    if (twice) stage(name,round);
     e.eventPhase = 0;
     while (timers.length) timers.shift()();
   }
@@ -160,3 +160,16 @@ if (fs.existsSync(controller)) {
     y.click('start'); y.click('complete'); assert.deepEqual(y.calls, []);
   });
 }
+
+test('a completion belongs to its own set, with no round identifier in the GA4 request',()=>{
+  const x=fixture();
+  x.click('start',{round:601});
+  x.click('complete',{round:602});
+  assert.equal(x.events().length,1);
+  x.click('start',{round:602});
+  x.click('complete',{round:601});
+  x.click('complete',{round:601});
+  x.click('complete',{round:602});
+  assert.deepEqual(x.events().map(e=>e[1]),[start,start,finish,finish]);
+  for(const event of x.events())assert.ok(!Object.hasOwn(event[2],'round'));
+});
